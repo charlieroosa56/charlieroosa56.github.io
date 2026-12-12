@@ -1,5 +1,5 @@
 /* Work Log helper: keeps the app itself on the phone so it opens fast. Your log always comes fresh from your sheet. */
-const VERSION = "wl-2026.12.12-1";
+const VERSION = "wl-2026.12.12-2";
 const FILES = ["./", "index.html", "config.js", "manifest.webmanifest", "fonts/fonts.css",
   "fonts/barlow-condensed-latin-700-normal.woff2", "fonts/barlow-latin-400-normal.woff2", "fonts/barlow-latin-500-normal.woff2", "fonts/barlow-latin-600-normal.woff2",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"];
