@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Charlie's Work Log</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1d2125">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Work Log">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#111315);--card:light-dark(#fff,#1b1e21);--ink:light-dark(#1d2125,#eceae4);--mute:light-dark(#62666b,#a3a7ab);--line:light-dark(#e2e0da,#2c3034);--yel:#f5b400;--yelink:#1d2125;--top:#1d2125;--flag:light-dark(#b3261e,#ff8a80);--bar:light-dark(#1d2125,#f5b400)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--top);color:#f4f3ef;padding:calc(14px + env(safe-area-inset-top)) 16px 0;position:sticky;top:0;z-index:5}
+.hin{max-width:900px;margin:auto}
+.row1{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{font-size:34px;letter-spacing:.2px}
+header h1 b{color:var(--yel)}
+.ytd{font-size:14px;color:#c9c7c0}
+.ytd strong{color:#fff;font-size:20px;font-family:"Barlow Condensed";}
+select{font:inherit;font-size:16px;background:#2b3035;color:#fff;border:1px solid #444a50;border-radius:8px;padding:6px 8px;min-height:40px}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:12px;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;padding:12px 14px;font-weight:600;font-size:15px;color:#c9c7c0;border-bottom:3px solid transparent;min-height:44px}
+nav a.on{color:#fff;border-color:var(--yel)}
+</style>
+<header><div class="hin">
+  <div class="row1">
+    <h1>Charlie's <b>Work Log</b></h1>
+    <div class="ytd"><span id="ytd"></span> <button class="rf" id="rf" type="button" aria-label="Refresh">Refresh</button> <select id="yr" aria-label="Year"></select></div>
+  </div>
+  <nav id="nav">
+    <a href="#days" data-v="days">Days</a>
+    <a href="#weeks" data-v="weeks">Weeks</a>
+    <a href="#jobs" data-v="jobs">Jobs</a>
+    <a href="#machines" data-v="machines">Machines</a>
+    <a href="#materials" data-v="materials">Materials</a>
+  </nav>
+</div></header>
+
+<style>
+main{max-width:900px;margin:auto;padding:18px 16px calc(40px + env(safe-area-inset-bottom))}
+.msg{padding:40px 0;color:var(--mute);text-align:center}
+.mh{display:flex;justify-content:space-between;align-items:baseline;margin:26px 0 8px;border-bottom:2px solid var(--ink);padding-bottom:4px}
+.mh:first-child{margin-top:4px}
+.mh h2{font-size:30px}
+.mh span{color:var(--mute);font-size:14px}
+.list{display:grid;gap:8px}
+.it{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;min-height:56px}
+.it:hover{border-color:var(--yel)}
+.dt{font-family:"Barlow Condensed";font-weight:700;line-height:1}
+.dt .w{font-size:14px;color:var(--mute);text-transform:uppercase;letter-spacing:.5px}
+.dt .n{font-size:28px}
+.jn{font-weight:600;font-size:16px}
+.sub{font-size:14px;color:var(--mute)}
+.hr{font-family:"Barlow Condensed";font-weight:700;font-size:26px;white-space:nowrap}
+.hr small{font-size:14px;color:var(--mute);font-family:Barlow;font-weight:500;margin-left:2px}
+.flag{color:var(--flag);font-size:13px;font-weight:600}
+.search{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:48px}
+</style>
+<main id="main"><p class="msg" id="loading">Loading your log…</p></main>
+
+<style>
+.back{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:600;color:var(--mute);padding:8px 0;min-height:44px}
+.dhead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin:4px 0 14px}
+.dhead h2{font-size:44px}
+.dhead .sub{font-size:16px}
+.total{background:var(--yel);color:var(--yelink);border-radius:12px;padding:8px 14px;text-align:center}
+.total .big{font-size:34px}
+.total div:last-child{font-size:12px;font-weight:600}
+.job{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--yel);border-radius:12px;padding:16px;margin-bottom:12px}
+.jh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.jh h3{font-size:28px}
+.jh h3 a{text-decoration:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.chip{font-size:14px;font-weight:600;border-radius:999px;padding:4px 10px;background:light-dark(#efeee9,#262a2e);border:1px solid var(--line)}
+.chip.m{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.job h4{margin:14px 0 4px;font-size:13px;color:var(--mute);font-weight:600}
+.job ul{margin:0;padding-left:20px}
+.job li{margin:3px 0}
+.note{margin-top:12px;font-size:14px;background:light-dark(#fff4f2,#2a1d1c);border-radius:8px;padding:8px 10px;color:var(--flag)}
+.pn{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.pn a{flex:1;text-align:center;text-decoration:none;font-weight:600;padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--line);min-height:48px}
+.pn a.off{visibility:hidden}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.6em;gap:10px;align-items:center;text-decoration:none;padding:6px 4px;border-radius:8px;min-height:44px}
+a.bar:hover{background:var(--card)}
+.bar .l{font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.bar .t{height:22px;background:light-dark(#e6e4de,#24282c);border-radius:4px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--bar)}
+.bar .v{text-align:right;font-family:"Barlow Condensed";font-weight:700;font-size:20px}
+.note2{font-size:14px;color:var(--mute);margin-top:12px}
+.stat{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+.stat div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.stat .big{font-size:30px}
+.stat .sub{font-size:13px}
+.mat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.mat h3{font-size:24px}
+.mat table{width:100%;border-collapse:collapse;margin-top:6px;font-size:14px}
+.mat td{border-top:1px solid var(--line);padding:6px 8px 6px 0;vertical-align:top}
+.mat td:first-child{white-space:nowrap;color:var(--mute);width:5.5em}
+.foot{font-size:13px;color:var(--mute);text-align:center;margin-top:30px}
+.setup{max-width:420px;margin:30px auto;text-align:center}
+.setup h2{font-size:34px;margin-bottom:8px}
+.setup input{width:100%;font:inherit;font-size:22px;text-align:center;letter-spacing:2px;text-transform:uppercase;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin:16px 0 10px}
+.setup button,.rf{font:inherit;font-weight:600;font-size:17px;background:var(--yel);color:#1d2125;border:0;border-radius:12px;padding:12px 20px;min-height:48px;width:100%;cursor:pointer}
+.rf{width:auto;font-size:14px;padding:6px 12px;min-height:36px;background:#2b3035;color:#fff;border:1px solid #444a50}
+</style>
+
+<script src="config.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const main=$('#main');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const g=n=>(Math.round(n*100)/100).toString();
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const WDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const monday=s=>{const d=pd(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)};
+const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const short=s=>{const d=pd(s);return WD[d.getDay()]+' '+MS[d.getMonth()]+' '+d.getDate()};
+
+let ALL=[],year=new Date().getFullYear(),loaded=false;
+try{const y=localStorage.getItem('wl-year');if(y)year=+y}catch(e){}
+
+const days=()=>ALL.filter(d=>d.date.startsWith(year+'-'));
+const dayHrs=d=>d.jobs.reduce((a,j)=>a+(+j.hrs||0),0);
+
+function agg(list){
+  const jobs={},mach={},other={},weeks={};
+  for(const d of list){
+    const wk=monday(d.date);weeks[wk]=weeks[wk]||{hrs:0,days:[]};weeks[wk].hrs+=dayHrs(d);weeks[wk].days.push(d);
+    for(const j of d.jobs){
+      const J=jobs[j.name]=jobs[j.name]||{name:j.name,hrs:0,days:new Set(),mach:{},entries:[]};
+      J.hrs+=+j.hrs||0;J.days.add(d.date);J.entries.push({date:d.date,j});
+      for(const [m,h] of j.machines||[]){J.mach[m]=(J.mach[m]||0)+h;const M=mach[m]=mach[m]||{name:m,hrs:0,jobs:{},kind:'m'};M.hrs+=h;M.jobs[j.name]=(M.jobs[j.name]||0)+h}
+      for(const [m,h] of j.other||[]){J.mach[m]=(J.mach[m]||0)+h;const M=other[m]=other[m]||{name:m,hrs:0,jobs:{},kind:'o'};M.hrs+=h;M.jobs[j.name]=(M.jobs[j.name]||0)+h}
+    }
+  }
+  return{jobs,mach,other,weeks};
+}
+
+function bars(rows,href){
+  const max=Math.max(...rows.map(r=>r.v),1);
+  return '<div class="bars">'+rows.map(r=>{
+    const inner=`<span class="l">${esc(r.l)}</span><span class="t"><i style="width:${(r.v/max*100).toFixed(1)}%"></i></span><span class="v">${g(r.v)}</span>`;
+    return r.h?`<a class="bar" href="#${r.h}">${inner}</a>`:`<div class="bar">${inner}</div>`}).join('')+'</div>';
+}
+function dayRow(d){
+  const dt=pd(d.date),names=[...new Set(d.jobs.map(j=>j.name))];
+  const flag=d.jobs.some(j=>j.note&&/check|assumed|no machine|hard to read/i.test(j.note));
+  return `<a class="it" href="#day-${d.date}"><div class="dt"><div class="w">${WD[dt.getDay()]}</div><div class="n">${MS[dt.getMonth()]} ${dt.getDate()}</div></div>
+  <div><div class="jn">${names.map(esc).join(' · ')}</div>${flag?'<div class="flag">Has a note to check</div>':''}</div>
+  <div class="hr">${g(dayHrs(d))}<small>hrs</small></div></a>`;
+}
+
+const V={
+days(){
+  const list=days().slice().sort((a,b)=>b.date.localeCompare(a.date));
+  if(!list.length)return `<p class="msg">No days logged for ${year} yet.</p>`;
+  let h=`<input class="search" id="q" type="search" placeholder="Search jobs, work, materials…" aria-label="Search days"><div id="dl">`;
+  h+=monthList(list)+'</div>';
+  return h;
+},
+weeks(){
+  const {weeks}=agg(days());
+  const ks=Object.keys(weeks).sort().reverse();
+  if(!ks.length)return `<p class="msg">No days logged for ${year} yet.</p>`;
+  return `<div class="mh"><h2>Hours by week</h2><span>week of Monday</span></div>`+bars(ks.map(k=>({l:short(k).slice(4),v:weeks[k].hrs,h:'week-'+k})));
+},
+jobs(){
+  const {jobs}=agg(days());
+  const js=Object.values(jobs).sort((a,b)=>b.hrs-a.hrs);
+  if(!js.length)return `<p class="msg">No jobs logged for ${year} yet.</p>`;
+  return `<div class="mh"><h2>Hours by job</h2><span>${js.length} jobs</span></div><div class="list">`+js.map(J=>{
+    const top=/^shop$/i.test(J.name)?'standard hours':Object.entries(J.mach).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([m,h])=>m+' '+g(h)).join(', ');
+    return `<a class="it" href="#job-${slug(J.name)}" style="grid-template-columns:minmax(0,1fr) auto"><div><div class="jn" style="font-size:18px">${esc(J.name)}</div><div class="sub">${J.days.size} day${J.days.size>1?'s':''}${top?' · '+esc(top):''}</div></div><div class="hr">${g(J.hrs)}<small>hrs</small></div></a>`}).join('')+'</div>';
+},
+machines(){
+  const {mach,other}=agg(days());
+  const m=Object.values(mach).sort((a,b)=>b.hrs-a.hrs),o=Object.values(other).sort((a,b)=>b.hrs-a.hrs);
+  if(!m.length&&!o.length)return `<p class="msg">No machine hours for ${year} yet.</p>`;
+  let h=`<div class="mh"><h2>Hours by machine</h2><span>from the timesheet lines</span></div>`+bars(m.map(x=>({l:x.name,v:x.hrs,h:'machine-'+slug(x.name)})))+`<p class="note2">Machines often run at the same time, so machine hours can add up to more than your total hours. The total hours on each job are final.</p>`;
+  if(o.length)h+=`<div class="mh"><h2>Other equipment & tools</h2><span>misc lines</span></div>`+bars(o.map(x=>({l:x.name,v:x.hrs,h:'machine-'+slug(x.name)})))+`<p class="note2">These ran alongside a machine or labor, so they aren't added to the hours above.</p>`;
+  const sh=days().reduce((a,d)=>a+d.jobs.filter(j=>/^shop$/i.test(j.name)).reduce((b,j)=>b+(+j.hrs||0),0),0);
+  if(sh)h+=`<p class="note2">Shop time (${g(sh)} hrs this year) is standard hours, so it isn't counted in machine or labor hours.</p>`;
+  return h;
+},
+materials(){
+  const rows=[];
+  for(const d of days())for(const j of d.jobs)for(const m of j.materials||[])rows.push({date:d.date,job:j.name,m});
+  if(!rows.length)return `<p class="msg">No materials written down for ${year} yet.</p>`;
+  const by={};for(const r of rows)(by[r.job]=by[r.job]||[]).push(r);
+  const js=Object.keys(by).sort((a,b)=>by[b].length-by[a].length);
+  return `<div class="mh"><h2>Materials, ${year} to date</h2><span>${rows.length} items · ${js.length} jobs</span></div>
+  <input class="search" id="mq" type="search" placeholder="Search materials (e.g. fernco, hay, 4in)" aria-label="Search materials" style="margin-bottom:12px"><div id="ml">`+matList(by,js)+'</div>';
+}
+};
+function monthList(list){
+  const months={};for(const d of list){const k=d.date.slice(0,7);(months[k]=months[k]||[]).push(d)}
+  return Object.keys(months).sort().reverse().map(k=>{const ds=months[k],t=ds.reduce((a,d)=>a+dayHrs(d),0);
+    return `<div class="mh"><h2>${MON[+k.slice(5)-1]}</h2><span>${ds.length} days · ${g(t)} hrs</span></div><div class="list">${ds.map(dayRow).join('')}</div>`}).join('')||'<p class="msg">Nothing matches.</p>';
+}
+function matList(by,js){
+  return js.map(j=>`<div class="mat"><h3><a href="#job-${slug(j)}" style="text-decoration:none">${esc(j)}</a></h3><table>${by[j].sort((a,b)=>a.date.localeCompare(b.date)).map(r=>`<tr><td><a href="#day-${r.date}">${esc(short(r.date).slice(4))}</a></td><td>${esc(r.m)}</td></tr>`).join('')}</table></div>`).join('')||'<p class="msg">Nothing matches.</p>';
+}
+
+function dayView(date){
+  const list=ALL.slice().sort((a,b)=>a.date.localeCompare(b.date));
+  const i=list.findIndex(d=>d.date===date);
+  if(i<0)return `<a class="back" href="#days">← All days</a><p class="msg">No timesheet for that day.</p>`;
+  const d=list[i],dt=pd(date),t=dayHrs(d),prev=list[i-1],next=list[i+1];
+  let h=`<a class="back" href="#days">← ${MON[dt.getMonth()]}</a>
+  <div class="dhead"><div><h2>${WDL[dt.getDay()]}, ${MS[dt.getMonth()]} ${dt.getDate()}</h2><div class="sub">${dt.getFullYear()} · ${d.jobs.length} job${d.jobs.length>1?'s':''}</div></div>
+  <div class="total"><div class="big">${g(t)}</div><div>HOURS</div></div></div>`;
+  if(d.sheetTotal!=null&&Math.abs(d.sheetTotal-t)>.01)h+=`<p class="note">Sheet total says ${g(d.sheetTotal)} hrs.</p>`;
+  for(const j of d.jobs){
+    h+=`<section class="job"><div class="jh"><h3><a href="#job-${slug(j.name)}">${esc(j.name)}</a></h3><div class="hr">${g(j.hrs)}<small>hrs</small></div></div>`;
+    if(j.asWritten)h+=`<div class="sub">Written as "${esc(j.asWritten)}"</div>`;
+    if(j.extra)h+=`<div class="flag">EXTRA work</div>`;
+    const ch=(j.machines||[]).map(([m,x])=>`<span class="chip m">${esc(m)} ${g(x)}</span>`).join('')+(j.other||[]).map(([m,x])=>`<span class="chip">${esc(m)} ${g(x)}</span>`).join('');
+    h+=ch?`<div class="chips">${ch}</div>`:`<div class="chips"><span class="chip">${/^shop$/i.test(j.name)?'Shop time · standard hours':'No machine hours filled in'}</span></div>`;
+    if(j.work?.length)h+=`<h4>Work done</h4><ul>${j.work.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`;
+    if(j.materials?.length)h+=`<h4>Materials</h4><ul>${j.materials.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`;
+    if(j.note)h+=`<div class="note">${esc(j.note)}</div>`;
+    h+='</section>';
+  }
+  h+=`<div class="pn"><a class="${prev?'':'off'}" href="#day-${prev?.date||''}">← ${prev?esc(short(prev.date)):''}</a><a class="${next?'':'off'}" href="#day-${next?.date||''}">${next?esc(short(next.date)):''} →</a></div>`;
+  return h;
+}
+function jobView(s){
+  const {jobs}=agg(days());const J=Object.values(jobs).find(x=>slug(x.name)===s);
+  if(!J)return `<a class="back" href="#jobs">← All jobs</a><p class="msg">No hours on that job in ${year}.</p>`;
+  const ds=[...J.days].sort(),mats=J.entries.flatMap(e=>(e.j.materials||[]).map(m=>({date:e.date,m})));
+  let h=`<a class="back" href="#jobs">← All jobs</a><div class="dhead"><div><h2>${esc(J.name)}</h2><div class="sub">${esc(short(ds[0]))} to ${esc(short(ds[ds.length-1]))}</div></div><div class="total"><div class="big">${g(J.hrs)}</div><div>HOURS</div></div></div>
+  <div class="stat"><div><div class="big">${ds.length}</div><div class="sub">days on the job</div></div><div><div class="big">${Object.keys(J.mach).length}</div><div class="sub">machines & tools</div></div><div><div class="big">${mats.length}</div><div class="sub">material items</div></div></div>`;
+  const me=Object.entries(J.mach).sort((a,b)=>b[1]-a[1]);
+  if(me.length)h+=`<div class="mh"><h2>Machines on this job</h2><span>hours</span></div>`+bars(me.map(([m,v])=>({l:m,v,h:'machine-'+slug(m)})));
+  h+=`<div class="mh"><h2>Days</h2><span>${ds.length}</span></div><div class="list">`+J.entries.sort((a,b)=>b.date.localeCompare(a.date)).map(({date,j})=>{const dt=pd(date);
+    return `<a class="it" href="#day-${date}"><div class="dt"><div class="w">${WD[dt.getDay()]}</div><div class="n">${MS[dt.getMonth()]} ${dt.getDate()}</div></div><div class="sub" style="color:var(--ink)">${esc((j.work||[]).slice(0,2).join('; '))}${(j.work||[]).length>2?'…':''}</div><div class="hr">${g(j.hrs)}<small>hrs</small></div></a>`}).join('')+'</div>';
+  if(mats.length)h+=`<div class="mh"><h2>Materials</h2><span>${mats.length} items</span></div><div class="mat"><table>${mats.sort((a,b)=>a.date.localeCompare(b.date)).map(r=>`<tr><td><a href="#day-${r.date}">${esc(short(r.date).slice(4))}</a></td><td>${esc(r.m)}</td></tr>`).join('')}</table></div>`;
+  return h;
+}
+function machineView(s){
+  const a=agg(days());const M=[...Object.values(a.mach),...Object.values(a.other)].find(x=>slug(x.name)===s);
+  if(!M)return `<a class="back" href="#machines">← All machines</a><p class="msg">No hours on that machine in ${year}.</p>`;
+  const uses=[];for(const d of days())for(const j of d.jobs)for(const [m,x] of [...(j.machines||[]),...(j.other||[])])if(m===M.name)uses.push({date:d.date,job:j.name,x});
+  let h=`<a class="back" href="#machines">← All machines</a><div class="dhead"><div><h2>${esc(M.name)}</h2><div class="sub">${uses.length} times used in ${year}</div></div><div class="total"><div class="big">${g(M.hrs)}</div><div>HOURS</div></div></div>`;
+  h+=`<div class="mh"><h2>By job</h2><span>hours</span></div>`+bars(Object.entries(M.jobs).sort((x,y)=>y[1]-x[1]).map(([j,v])=>({l:j,v,h:'job-'+slug(j)})));
+  h+=`<div class="mh"><h2>Days</h2><span>${uses.length}</span></div><div class="list">`+uses.sort((x,y)=>y.date.localeCompare(x.date)).map(u=>{const dt=pd(u.date);return `<a class="it" href="#day-${u.date}"><div class="dt"><div class="w">${WD[dt.getDay()]}</div><div class="n">${MS[dt.getMonth()]} ${dt.getDate()}</div></div><div class="jn">${esc(u.job)}</div><div class="hr">${g(u.x)}<small>hrs</small></div></a>`}).join('')+'</div>';
+  return h;
+}
+function weekView(k){
+  const {weeks}=agg(days());const W=weeks[k];
+  if(!W)return `<a class="back" href="#weeks">← All weeks</a><p class="msg">No days that week.</p>`;
+  const end=pd(k);end.setDate(end.getDate()+6);
+  return `<a class="back" href="#weeks">← All weeks</a><div class="dhead"><div><h2>Week of ${esc(short(k).slice(4))}</h2><div class="sub">${esc(short(k))} to ${esc(short(iso(end)))}</div></div><div class="total"><div class="big">${g(W.hrs)}</div><div>HOURS</div></div></div><div class="list">${W.days.sort((a,b)=>a.date.localeCompare(b.date)).map(dayRow).join('')}</div>`;
+}
+
+function route(){
+  if(!loaded)return;
+  const hs=location.hash.slice(1)||'days';
+  let tab=hs.split('-')[0];if(tab==='day')tab='days';if(tab==='job')tab='jobs';if(tab==='machine')tab='machines';if(tab==='week')tab='weeks';
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===tab));
+  let h;
+  if(hs.startsWith('day-'))h=dayView(hs.slice(4));
+  else if(hs.startsWith('job-'))h=jobView(hs.slice(4));
+  else if(hs.startsWith('machine-'))h=machineView(hs.slice(8));
+  else if(hs.startsWith('week-'))h=weekView(hs.slice(5));
+  else h=(V[hs]||V.days)();
+  main.innerHTML=h+`<p class="foot">Your log lives in your Work Log sheet. New timesheets get added when you send them to Claude.</p>`;
+  const q=$('#q');if(q)q.addEventListener('input',()=>{const t=q.value.trim().toLowerCase();
+    const list=days().filter(d=>!t||JSON.stringify(d.jobs).toLowerCase().includes(t)||short(d.date).toLowerCase().includes(t)).sort((a,b)=>b.date.localeCompare(a.date));
+    $('#dl').innerHTML=monthList(list)});
+  const mq=$('#mq');if(mq)mq.addEventListener('input',()=>{const t=mq.value.trim().toLowerCase();const by={};
+    for(const d of days())for(const j of d.jobs)for(const m of j.materials||[])if(!t||m.toLowerCase().includes(t)||j.name.toLowerCase().includes(t))(by[j.name]=by[j.name]||[]).push({date:d.date,job:j.name,m});
+    $('#ml').innerHTML=matList(by,Object.keys(by).sort((a,b)=>by[b].length-by[a].length))});
+  if(!hs.startsWith('day-')&&!hs.startsWith('job-')&&!hs.startsWith('machine-')&&!hs.startsWith('week-'))return;
+  window.scrollTo(0,0);
+}
+function header(){
+  const ys=[...new Set([...ALL.map(d=>+d.date.slice(0,4)),new Date().getFullYear()])].sort((a,b)=>b-a);
+  if(!ys.includes(year))year=ys[0];
+  const s=$('#yr');s.innerHTML=ys.map(y=>`<option ${y===year?'selected':''}>${y}</option>`).join('');
+  const t=days().reduce((a,d)=>a+dayHrs(d),0);
+  $('#ytd').innerHTML=`<strong>${g(t)}</strong> hrs · ${days().length} days in`;
+}
+$('#yr').addEventListener('change',e=>{year=+e.target.value;try{localStorage.setItem('wl-year',year)}catch(x){}header();route()});
+addEventListener('hashchange',route);
+
+const CFG=window.WL_CONFIG||{};
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+const parseHrs=t=>String(t||'').split(';').map(x=>x.trim()).filter(Boolean).map(x=>{const i=x.lastIndexOf(':');return i<0?[x,0]:[x.slice(0,i).trim(),parseFloat(x.slice(i+1))||0]});
+const lines=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
+const normDate=v=>{v=String(v||'').trim();let m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');m=v.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?m[3]+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0'):''};
+function toDays(rows){
+  const map={};
+  for(const r of rows){
+    const date=normDate(r['Date']);if(!date||!r['Job'])continue;
+    const d=map[date]=map[date]||{date,sheetTotal:null,jobs:[]};
+    const tot=r['Day total on sheet'];if(tot!==''&&tot!=null&&d.sheetTotal==null)d.sheetTotal=+tot;
+    d.jobs.push({name:String(r['Job']).trim(),hrs:+r['Hours']||0,machines:parseHrs(r['Machines (hrs)']),other:parseHrs(r['Other equipment (hrs)']),
+      work:lines(r['Work done']),materials:lines(r['Materials']),extra:/extra/i.test(String(r['Extra']||'')),note:String(r['Note']||''),asWritten:String(r['Written on sheet as']||'')});
+  }
+  return Object.values(map);
+}
+function show(list){ALL=list;loaded=true;header();route()}
+function setupScreen(msg){
+  loaded=false;
+  main.innerHTML=`<form class="setup" id="sf"><h2>Enter your code</h2><p class="sub">You only do this once on this phone. The code is in your Work Log sheet's script.</p>
+  <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX" aria-label="Your code" required>
+  ${msg?`<p class="flag">${esc(msg)}</p>`:''}<button type="submit">Open my log</button></form>`;
+  $('#sf').addEventListener('submit',e=>{e.preventDefault();lsSet('wl-code',$('#code').value.trim().toUpperCase());load(true)});
+}
+let busy=false;
+async function load(fromSetup){
+  if(!CFG.url){main.innerHTML='<div class="setup"><h2>Almost ready</h2><p class="sub">Your log sheet isn\'t hooked up yet. Once it is, your days show up here.</p></div>';return}
+  const code=lsGet('wl-code');if(!code){setupScreen();return}
+  if(busy)return;busy=true;$('#rf').textContent='Loading…';
+  try{
+    const r=await fetch(CFG.url+(CFG.url.includes('?')?'&':'?')+'code='+encodeURIComponent(code),{cache:'no-store'});
+    const j=await r.json();
+    if(!j.ok){lsSet('wl-code',null);setupScreen('That code didn\'t match. Try again.');return}
+    lsSet('wl-data',JSON.stringify(j.rows));show(toDays(j.rows));
+  }catch(e){
+    if(!loaded){const c=lsGet('wl-data');if(c){try{show(toDays(JSON.parse(c)));toast('No signal. Showing your last saved copy.');}catch(x){}}else main.innerHTML='<p class="msg">Can\'t reach your log right now. Check your signal and tap Refresh.</p>'}
+    else toast('No signal. Showing your last saved copy.');
+  }finally{busy=false;$('#rf').textContent='Refresh'}
+}
+function toast(t){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.style.cssText='position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1d2125;color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;z-index:9;max-width:90%';document.body.appendChild(el)}el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,3500)}
+$('#rf').addEventListener('click',()=>load());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&loaded)load()});
+{const c=lsGet('wl-data');if(c&&lsGet('wl-code')){try{show(toDays(JSON.parse(c)))}catch(e){}}}
+load();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
