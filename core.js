@@ -20,9 +20,19 @@
   const EX_NAMES = { mini: "Mini Excavators", zero: "Zero Turn Excavators", conv: "Counterweight Excavators" };
   const GROUP_ORDER = ["ex-mini", "ex-zero", "ex-conv", "DT", "PU", "P", "S", "M", "D", "H", "R", "LF", "TC", "TB", "TR", "C", "T"];
   const NO_TAB = new Set(["C", "T"]);   // small engines get no tab; people's own saws and plates go in their section
+  // Kinds that share one tab at the top, to keep the row short. Inside the tab each kind keeps its own section.
+  const TAB_SETS = [
+    ["EXC", "Excavators", ["ex-zero", "ex-conv"]],
+    ["LOAD", "Skid Steers & Mini Loaders", ["S", "M"]],
+    ["TRUCKS", "Trucks", ["DT", "TC", "PU"]],
+    ["TRLS", "Trailers", ["TR", "TB"]]
+  ];
+  const tabOf = g => { const t = TAB_SETS.find(x => x[2].includes(g)); return t ? t[0] : g; };
+  const tabMembers = k => { const t = TAB_SETS.find(x => x[0] === k); return t ? t[2] : [k]; };
   // An excavator added in the app carries its own group (ext) until the sheet's Settings lists say otherwise.
   const groupOf = u => (u.code === "E" ? "ex-" + (EX_TYPE[u.id] || (u.ext === "mini" || u.ext === "zero" ? u.ext : "conv")) : u.code);
   const groupName = k => (String(k).startsWith("ex-") ? EX_NAMES[k.slice(3)] : CATS[k]) || "Other";
+  const tabName = k => { const t = TAB_SETS.find(x => x[0] === k); return t ? t[1] : groupName(k); };
   const codeOfGroup = k => (String(k).startsWith("ex-") ? "E" : String(k));
 
   // New units: the letters their IDs start with (the same as the master sheet), the field group each kind of
@@ -506,7 +516,7 @@
   const ownerShort = personName;
 
   root.EQ_CORE = {
-    CATS, CAT_ORDER, EX_TYPE, GROUP_ORDER, NO_TAB, groupOf, groupName, codeOfGroup, ID_PREFIX, CODE_G, KINDS, oneOf,
+    CATS, CAT_ORDER, EX_TYPE, GROUP_ORDER, NO_TAB, TAB_SETS, tabOf, tabMembers, tabName, groupOf, groupName, codeOfGroup, ID_PREFIX, CODE_G, KINDS, oneOf,
     R, LISTS, PEOPLE, SECTIONS, FIELDS, SERVICES, SVC, SVC_SUB,
     applies, usesMeter, unitWord, catName, num, parseDate, isoDate, usDate, addMonths, startOfToday,
     serviceStatus, expiryStatus, servicesFor, unitIssues, unitStatus, displayValue, fmtNum, ownerShort, personName, atShop,

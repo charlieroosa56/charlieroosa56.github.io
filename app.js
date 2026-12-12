@@ -238,6 +238,12 @@
     C.GROUP_ORDER.forEach(k => { if (!seen.has(k)) out.push(k); });
     return out;
   }
+  // The same order with the kinds that share a tab kept next to each other (the tab sits where its first kind is).
+  function fleetOrder() {
+    const out = [];
+    groupOrder().forEach(k => { if (!out.includes(k)) C.tabMembers(C.tabOf(k)).forEach(m => { if (!out.includes(m)) out.push(m); }); });
+    return out;
+  }
 
   // A coworker's fuel flag, problem report or Mark fixed, shown on the Changes list while it sends (same ID the sheet uses).
   function crewPending(op, unit, unitName, label, from, to, key) {
@@ -892,6 +898,11 @@
   function renderFleet() {
     const body = $("#fleetBody");
     $("#addMachine").hidden = !S.unitsLoaded || S.readOnly || S.me.limited;   // anyone can add one; a coworker's waits for approval
+    const canLog = S.unitsLoaded && !S.readOnly && S.units.size > 0;
+    if (!canLog) S.svcPick = false;
+    $("#logService").hidden = !canLog;
+    $("#logService").setAttribute("aria-expanded", String(!!S.svcPick));
+    $("#svcPick").hidden = !S.svcPick;
     if (!S.unitsLoaded) { body.innerHTML = stateBlock("loading"); return; }
     if (!S.units.size) { body.innerHTML = noticeCards() + stateBlock("empty"); $("#summary").innerHTML = ""; $("#whoChips").innerHTML = ""; return; }
     const t = today();
@@ -910,22 +921,33 @@
     // Tabs: Me (what's assigned to whoever is signed in), All, then each kind of equipment in the owner's order.
     // No tabs for small engines. A coworker with their own machine opens on Me the first time.
     const chips = $("#whoChips");
-    const order = groupOrder();
-    const tabs = order.filter(k => !C.NO_TAB.has(k) && all.some(x => x.g === k));
+    const order = fleetOrder();
+    const tabs = [...new Set(order.filter(k => !C.NO_TAB.has(k) && all.some(x => x.g === k)).map(C.tabOf))];
+    if (S.cat && S.cat !== "me" && S.cat !== "all" && !tabs.includes(S.cat)) S.cat = C.tabOf(S.cat);   // a tab saved before kinds were put together
     const hasMine = all.some(x => isMine(x.u));
     if (!S.cat) S.cat = hasMine && !S.me.isOwner && !homeId() ? "me" : "all";   // with a Home screen, the list is for everything else
     if (S.cat === "me" ? !hasMine : S.cat !== "all" && !tabs.includes(S.cat)) S.cat = "all";
     if (!TD.on) {   // never redraw the row under a finger that's moving a tab
       chips.classList.toggle("wrap", finePointer());   // with a mouse, show every tab instead of a row to swipe
       chips.classList.toggle("movable", canArrange());
-      chips.innerHTML = (hasMine ? [["me", "Me"]] : []).concat([["all", "All"]], tabs.map(k => [k, C.groupName(k)])).map(([k, l]) =>
+      chips.innerHTML = (hasMine ? [["me", "Me"]] : []).concat([["all", "All"]], tabs.map(k => [k, C.tabName(k)])).map(([k, l]) =>
         `<button class="chip" data-cat="${esc(k)}" aria-pressed="${S.cat === k}">${esc(l)}</button>`).join("");
       if (!S.chipsPlaced && chips.offsetParent) { S.chipsPlaced = true; showPressedChip(chips); }
     }
 
+    if (S.svcPick) {   // every machine, under its kind, in the same order as the list
+      const sel = $("#svcPickSel");
+      const opts = `<option value="" selected>Pick a machine</option>` + order.map(k => {
+        const us = all.filter(x => x.g === k);
+        return us.length ? `<optgroup label="${esc(C.groupName(k))}">${us.map(x => `<option value="${esc(x.u.id)}">${esc(nameOf(x.u))}</option>`).join("")}</optgroup>` : "";
+      }).join("");
+      if (sel.dataset.opts !== opts) { sel.innerHTML = opts; sel.dataset.opts = opts; }
+    }
+    const members = C.tabMembers(S.cat);
+    const inCat = g => members.includes(g);
     const terms = S.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const rows = all.filter(({ u, s, g }) =>
-      (S.cat === "all" || (S.cat === "me" ? isMine(u) : g === S.cat)) && matchSt(u, s.st) &&
+      (S.cat === "all" || (S.cat === "me" ? isMine(u) : inCat(g))) && matchSt(u, s.st) &&
       (!terms.length || terms.every(term => haystack(u).includes(term))));
     if (!rows.length) {
       body.innerHTML = noticeCards() + `<div class="card empty-state"><h3>No matches</h3><p>Nothing fits that search and filter. Clear the search or pick All.</p><p style="margin-top:12px"><button class="btn" data-action="clear-filters">Clear search and filters</button></p></div>` + addRow();
@@ -937,7 +959,10 @@
     if (S.cat === "me") {
       html += section("My equipment", rows.slice().sort((a, b) => at(a.g) - at(b.g)), { mine: true });
     } else if (S.cat !== "all") {
-      html += section(C.groupName(S.cat), rows) + addRow();   // a tab shows every unit of that kind, whoever it belongs to
+      // A tab shows every unit of that kind, whoever it belongs to. Kinds that share the tab each get a section.
+      if (members.length > 1) members.forEach(m => { const g = rows.filter(r => r.g === m); if (g.length) html += section(C.groupName(m), g); });
+      else html += section(C.tabName(S.cat), rows);
+      html += addRow();
     } else {
       const gear = rows.filter(r => !r.p);
       const kind = k => gear.filter(r => r.g === k);
@@ -955,7 +980,7 @@
   // At the bottom of one kind's tab (never under All or Me): a small way to add another one of them.
   function addRow() {
     if (S.cat === "all" || S.cat === "me" || S.readOnly || S.me.limited || C.NO_TAB.has(S.cat)) return "";
-    return `<div class="add-row"><button type="button" class="add-unit" data-action="add-unit">+ Add a ${esc(C.oneOf(S.cat))}</button></div>`;
+    return `<div class="add-row">${C.tabMembers(S.cat).map(g => `<button type="button" class="add-unit" data-action="add-unit" data-g="${esc(g)}">+ Add a ${esc(C.oneOf(g))}</button>`).join("")}</div>`;
   }
 
   // A unit that is one person's own gear (their truck and what rides in it) sits in that person's section.
@@ -994,7 +1019,7 @@
   }
 
   // Swiping on the Fleet list steps through the equipment tabs, like flipping pages: finger to the left for the
-  // next one (All, Mini Excavators, Zero Turn, Counterweight, Dump Trucks…), to the right to go back.
+  // next one (All, Mini Excavators, Excavators, Trucks…), to the right to go back.
   // The tab row itself still scrolls sideways as before, and an up-and-down swipe still scrolls the list.
   const SW = { on: false, x: 0, y: 0, t: 0, dx: 0, lock: "", until: 0, pts: [] };
   const fleetCats = () => [...document.querySelectorAll("#whoChips [data-cat]")].map(b => b.dataset.cat);
@@ -1305,10 +1330,11 @@
     const moved = keys.splice(from - first, 1)[0];
     keys.splice(to - first, 0, moved);
     // Tabs that aren't showing (no units of that kind yet) keep their places after the ones that are.
-    const full = keys.concat(groupOrder().filter(k => !keys.includes(k)));
+    const shown = keys.flatMap(k => C.tabMembers(k));
+    const full = shown.concat(groupOrder().filter(k => !shown.includes(k)));
     queueOp({ t: "taborder", order: full });
     renderFleet();
-    toast(`Moved ${C.groupName(moved)}. Every phone shows the tabs in this order.` + offlineNote());
+    toast(`Moved ${C.tabName(moved)}. Every phone shows the tabs in this order.` + offlineNote());
   }
   (function wireTabDrag() {
     const row = $("#whoChips");
@@ -2001,7 +2027,7 @@
     const people = C.LISTS.people || [];
     const opts = (k ? "" : `<option value="" selected>Pick one</option>`) + groupOrder().map(g => `<option value="${esc(g)}"${g === k ? " selected" : ""}>${esc(cap(C.oneOf(g)))}</option>`).join("");
     return `<div class="d-head">
-        <button class="btn quiet back" data-action="add-cancel">← ${esc(top ? "All units" : C.groupName(k))}</button>
+        <button class="btn quiet back" data-action="add-cancel">← ${esc(top ? "All units" : C.tabName(C.tabOf(k)))}</button>
         <div class="d-title">
           <div class="line"><span class="plate lg" id="add-id"${k ? "" : " hidden"}>${k ? esc(nextId(C.codeOfGroup(k))) : ""}</span><span class="muted" id="add-cat">${k ? esc(C.groupName(k)) : ""}</span></div>
           <div class="name-line"><h2 id="add-title">New ${esc(k ? C.oneOf(k) : "machine")}</h2></div>
@@ -2063,10 +2089,10 @@
     like.hidden = !same.length;
     const w = $("#addWarn"); if (w && from !== "kind") { w.hidden = true; delete form.dataset.dup; }
   }
-  function openAdd(top) {
+  function openAdd(top, g) {
     if (S.readOnly || S.me.limited) return;
-    if (!top && (S.cat === "all" || S.cat === "me" || C.NO_TAB.has(S.cat))) return;
-    const want = top ? "top" : S.cat;
+    if (!top && !C.GROUP_ORDER.includes(g)) return;
+    const want = top ? "top" : g;
     if (S.adding === want && !S.openId) { const i = $("#add-name"); if (i) i.focus(); return; }
     if (!S.openId && !S.adding) S.listScroll = window.scrollY;
     S.editing = null; S.attDraft = null; S.quick = null;
@@ -2595,6 +2621,16 @@
     commit(u, patch, changes, `Logged ${s.short.toLowerCase()} as done today${cur !== null ? " at " + C.fmtNum(cur) + " " + word : ""}.`);
   }
 
+  // Log a service from the main list: open the machine that was picked with its service checklist ready to check off.
+  function logServiceFor(id) {
+    if (!id || !S.units.has(id) || S.readOnly) return;
+    S.svcPick = false;
+    if (S.openId !== id) openUnit(id); else renderFleet();
+    if (S.openId !== id) return;
+    startSvcBatch();
+    const card = document.querySelector("#detail .svc-card") || document.querySelector(".svc-card");
+    if (card && card.scrollIntoView) card.scrollIntoView({ block: "start" });
+  }
   function startSvcBatch() {
     const u = S.units.get(S.openId); if (!u || S.readOnly) return;
     const cur = C.usesMeter(u) ? C.num((u.v || {}).cur) : null;
@@ -3094,7 +3130,12 @@
       return renderFleet();
     }
     if (a === "add-machine") return openAdd(true);
-    if (a === "add-unit") return openAdd(false);
+    if (a === "log-service") {
+      S.svcPick = !S.svcPick; renderFleet();
+      if (S.svcPick) { const sel = $("#svcPickSel"); sel.value = ""; sel.focus(); }
+      return;
+    }
+    if (a === "add-unit") return openAdd(false, t.dataset.g);
     if (a === "add-cancel") return cancelAdd();
     if (a === "nu-approve") return approveNewUnit();
     if (a === "nu-decline") return declineNewUnit(S.units.get(S.openId));
@@ -3178,6 +3219,7 @@
     if (f.dataset.form === "reg") return saveReg(f);
   });
   document.addEventListener("change", e => {
+    if (e.target.id === "svcPickSel") return logServiceFor(e.target.value);
     if (e.target.form && e.target.form.dataset.form === "svcbatch") return svcBatchInput(e.target.form, e.target);
     if (e.target.id === "showNA") { S.showNA = e.target.checked; lsSet("showNA", S.showNA); renderDetail(); }
     if (e.target.id === "lockAfter" && L.pin) {

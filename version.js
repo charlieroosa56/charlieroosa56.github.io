@@ -1,1 +1,1 @@
-self.ML_VERSION = "2026.11.26-37a9a5";
+self.ML_VERSION = "2026.12.12-23cd0b";

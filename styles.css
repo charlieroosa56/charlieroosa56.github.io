@@ -471,7 +471,7 @@ body.locked > header, body.locked > main { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .chips.arranging .chip { animation: none !important; transition: none; } }
 
 /* + Add at the bottom of a tab: small on purpose */
-.add-row { display: flex; justify-content: center; padding: 2px 0 8px; }
+.add-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 2px 0 8px; }
 .add-unit { appearance: none; min-height: 36px; padding: 9px 15px; border: 1px dashed var(--ink-2); border-radius: 999px; background: transparent; color: var(--ink-2); font: 600 13px/1 var(--f-body); }
 .add-unit:hover { color: var(--ink); border-color: var(--ink); background: var(--surface); }
 .add-card .editor { padding: 0; gap: 12px; }
@@ -504,3 +504,9 @@ body.locked > header, body.locked > main { visibility: hidden; }
 .svc-body { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .svc-bar { position: sticky; bottom: 0; z-index: 2; margin: 4px -16px -14px; padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px)); background: var(--surface); border-top: 1px solid var(--line); border-radius: 0 0 12px 12px; }
 .svc-go { width: 100%; min-height: 52px; font-size: 16px; }
+
+/* Log a service, from the main list: pick the machine, and its service checklist opens. */
+.svc-where { display: grid; gap: 8px; }
+.svc-where label { display: grid; gap: 6px; font: 600 14px/1.2 var(--f-body); color: var(--ink); }
+.svc-where select { width: 100%; min-height: 46px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: 500 16px/1.2 var(--f-body); }
+.svc-where .hint { margin: 0; font-size: 13px; color: var(--ink-2); }
